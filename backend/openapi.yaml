@@ -1,0 +1,249 @@
+openapi: 3.0.3
+info:
+  title: Matule API (Pocketbase)
+  version: 1.0.0
+  description: |
+    REST API серверной части Matule на Pocketbase v0.23+.
+    Авторизованные запросы передают токен в заголовке `Authorization: <token>`.
+    Схема коллекций — `pb_migrations/`.
+servers:
+  - url: http://10.0.2.2:8090
+    description: Локальный Pocketbase из эмулятора Android
+components:
+  securitySchemes:
+    token:
+      type: apiKey
+      in: header
+      name: Authorization
+  parameters:
+    filter: { name: filter, in: query, schema: { type: string }, description: "Фильтр Pocketbase, например `category = 'Мужчинам'`" }
+    sort: { name: sort, in: query, schema: { type: string } }
+    expand: { name: expand, in: query, schema: { type: string } }
+    perPage: { name: perPage, in: query, schema: { type: integer, default: 30 } }
+    id: { name: id, in: path, required: true, schema: { type: string } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data:
+          type: object
+          additionalProperties:
+            type: object
+            properties: { code: { type: string }, message: { type: string } }
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string }
+        firstname: { type: string }
+        lastname: { type: string }
+        patronymic: { type: string }
+        birthday: { type: string, example: "1991-02-26 00:00:00.000Z" }
+        gender: { type: string, enum: [male, female] }
+    Auth:
+      type: object
+      properties:
+        token: { type: string }
+        record: { $ref: "#/components/schemas/User" }
+    News:
+      type: object
+      properties:
+        id: { type: string }
+        collectionId: { type: string }
+        title: { type: string }
+        price: { type: number }
+        image: { type: string, description: "Имя файла: /api/files/{collectionId}/{id}/{image}" }
+    Product:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        price: { type: number }
+        type: { type: string }
+        category: { type: string, enum: [Женщинам, Мужчинам, Детям, Аксессуары] }
+        approximate_cost: { type: string }
+    CartItem:
+      type: object
+      properties:
+        id: { type: string }
+        user: { type: string }
+        product: { type: string }
+        count: { type: integer, minimum: 1 }
+        expand:
+          type: object
+          properties: { product: { $ref: "#/components/schemas/Product" } }
+    OrderItem:
+      type: object
+      properties:
+        product_id: { type: string }
+        title: { type: string }
+        price: { type: number }
+        count: { type: integer }
+    Order:
+      type: object
+      properties:
+        id: { type: string }
+        user: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/OrderItem" } }
+        total: { type: number }
+    Project:
+      type: object
+      properties:
+        id: { type: string }
+        collectionId: { type: string }
+        user: { type: string }
+        title: { type: string }
+        type: { type: string }
+        date_start: { type: string }
+        date_end: { type: string }
+        recipient: { type: string }
+        description_source: { type: string }
+        category: { type: string }
+        image: { type: string }
+        created: { type: string }
+  responses:
+    Error:
+      description: Ошибка
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+security:
+  - token: []
+paths:
+  /api/collections/users/auth-with-password:
+    post:
+      summary: Авторизация
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identity, password]
+              properties: { identity: { type: string }, password: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Auth" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /api/collections/users/auth-refresh:
+    post:
+      summary: Продление сессии
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Auth" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/collections/users/records:
+    post:
+      summary: Создание пользователя
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/User"
+                - type: object
+                  required: [email, password, passwordConfirm]
+                  properties: { password: { type: string }, passwordConfirm: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /api/collections/users/records/{id}:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    get:
+      summary: Получение информации о профиле
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      summary: Изменение профиля
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /api/collections/news/records:
+    get:
+      summary: Получение акций
+      security: []
+      parameters: [{ $ref: "#/components/parameters/sort" }, { $ref: "#/components/parameters/perPage" }]
+      responses:
+        "200": { description: Страница записей (items — News[]) }
+  /api/collections/products/records:
+    get:
+      summary: Получение каталога и поиск (filter = "title ~ 'запрос'")
+      security: []
+      parameters: [{ $ref: "#/components/parameters/filter" }, { $ref: "#/components/parameters/sort" }, { $ref: "#/components/parameters/perPage" }]
+      responses:
+        "200": { description: Страница записей (items — Product[]) }
+  /api/collections/products/records/{id}:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    get:
+      summary: Получение описания товара
+      security: []
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } }
+  /api/collections/cart/records:
+    get:
+      summary: Корзина пользователя (filter = "user = 'id'", expand = product)
+      parameters: [{ $ref: "#/components/parameters/filter" }, { $ref: "#/components/parameters/expand" }]
+      responses:
+        "200": { description: Страница записей (items — CartItem[]) }
+    post:
+      summary: Добавление в корзину
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { user: { type: string }, product: { type: string }, count: { type: integer } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/CartItem" } } } }
+  /api/collections/cart/records/{id}:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    patch:
+      summary: Изменение корзины (количество)
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { count: { type: integer } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/CartItem" } } } }
+    delete:
+      summary: Удаление из корзины
+      responses:
+        "204": { description: Удалено }
+  /api/collections/orders/records:
+    post:
+      summary: Оформление заказа
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user: { type: string }
+                items: { type: array, items: { $ref: "#/components/schemas/OrderItem" } }
+                total: { type: number }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+  /api/collections/projects/records:
+    get:
+      summary: Список проектов (filter = "user = 'id'", sort = -created)
+      parameters: [{ $ref: "#/components/parameters/filter" }, { $ref: "#/components/parameters/sort" }]
+      responses:
+        "200": { description: Страница записей (items — Project[]) }
+    post:
+      summary: Создание проекта
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                user: { type: string }
+                title: { type: string }
+                type: { type: string }
+                date_start: { type: string, format: date }
+                date_end: { type: string, format: date }
+                recipient: { type: string }
+                description_source: { type: string }
+                category: { type: string }
+                image: { type: string, format: binary }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } }
+        "400": { $ref: "#/components/responses/Error" }
