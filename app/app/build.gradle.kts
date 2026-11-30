@@ -11,7 +11,9 @@ android {
 
     defaultConfig {
         applicationId = "ru.matule.app"
-        minSdk = 33
+        // По ТЗ минимальная версия — Android 13 (API 33). Для проверки на старых телефонах
+        // можно собрать с -Pmatule.minSdk=28 (Android 9); код поддерживает API 28+.
+        minSdk = providers.gradleProperty("matule.minSdk").orElse("33").get().toInt()
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"

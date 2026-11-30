@@ -2,6 +2,7 @@ package ru.matule.app.presentation.pin
 
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
+import androidx.activity.compose.LocalActivity
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -103,7 +103,7 @@ fun PinScreen(createMode: Boolean, onDone: (String) -> Unit, onLogout: () -> Uni
         PinViewModel(createMode, it.pinRepository, it.authRepository, it.settingsRepository, it.messages)
     }
     val state by vm.state.collectAsStateWithLifecycle()
-    val activity = LocalContext.current as FragmentActivity
+    val activity = LocalActivity.current as FragmentActivity
     val biometricAvailable = !createMode &&
         BiometricManager.from(activity).canAuthenticate(BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
     val showBiometric = { showBiometricPrompt(activity) { vm.unlock(onDone, onLogout) } }

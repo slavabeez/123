@@ -11,7 +11,8 @@ version = "1.0.0"
 android {
     namespace = "ru.matule.uikit"
     compileSdk = 35
-    defaultConfig { minSdk = 33 }
+    // Библиотека поддерживает Android 9+, минимальную версию приложения задаёт само приложение.
+    defaultConfig { minSdk = 28 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

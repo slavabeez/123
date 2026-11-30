@@ -1,6 +1,7 @@
 package ru.matule.app
 
 import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -17,7 +18,10 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        // Разрешение на уведомления запрашивается только с Android 13; раньше оно выдаётся автоматически.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         setContent { MatuleTheme { MatuleNavHost() } }
     }
 }

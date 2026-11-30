@@ -4,7 +4,7 @@
 «Разработка мобильных приложений» (Профессионалы-2026), дизайн —
 [Figma Matule 2026](https://www.figma.com/design/pbwY6r5TtWUkxMsoJBWf0c/Matule-2026).
 
-Минимальная версия: Android 13 (API 33).
+Минимальная версия: Android 13 (API 33) по ТЗ; код поддерживает Android 9+ (сборка с `-Pmatule.minSdk=28`).
 
 ## Структура репозитория
 
@@ -34,6 +34,7 @@ cd network && ./gradlew :network:test            # тесты сетевого �
 
 - `matule.baseUrl` — адрес Pocketbase, по умолчанию `http://10.0.2.2:8090` (хост из эмулятора);
 - `matule.appmetricaKey` — ключ Яндекс AppMetrica; без ключа события пишутся только в logcat.
+- `matule.minSdk` — минимальная версия Android; по ТЗ `33` (Android 13), для проверки на старых телефонах можно `28` (Android 9).
 
 ## Что реализовано
 
