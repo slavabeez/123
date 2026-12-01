@@ -4,6 +4,7 @@ import android.app.Application
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
+import ru.matule.app.data.demo.DemoRemoteDataSource
 import ru.matule.app.data.local.AppPreferences
 import ru.matule.app.data.local.PersistentTokenStorage
 import ru.matule.app.data.remote.MatuleRemoteDataSource
@@ -38,9 +39,10 @@ class AppContainer(app: Application) {
     private val prefs = AppPreferences(app)
     private val tokens = PersistentTokenStorage(prefs, appScope)
 
-    // Единственное место, где упоминается конкретная сетевая библиотека.
+    // Единственное место, где выбирается источник данных: сервер (сетевая библиотека) или демо без сервера.
     private val remote: MatuleRemoteDataSource =
-        NetworkRemoteDataSource(PocketBaseMatuleApi(BuildConfig.BASE_URL, tokens = tokens))
+        if (BuildConfig.DEMO) DemoRemoteDataSource(app, tokens)
+        else NetworkRemoteDataSource(PocketBaseMatuleApi(BuildConfig.BASE_URL, tokens = tokens))
 
     val authRepository: AuthRepository = AuthRepositoryImpl(remote, prefs, tokens)
     val pinRepository: PinRepository = PinRepositoryImpl(prefs)

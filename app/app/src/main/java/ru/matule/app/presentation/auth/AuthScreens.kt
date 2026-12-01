@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ru.matule.app.BuildConfig
+import ru.matule.app.data.demo.DemoRemoteDataSource
 import ru.matule.app.domain.model.Gender
 import ru.matule.app.presentation.common.DateField
 import ru.matule.app.presentation.common.Formatters
@@ -55,6 +57,14 @@ fun LoginScreen(onRegister: () -> Unit, onSignedIn: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     ScrollScreen {
         AuthTitle("Добро пожаловать!", "Войдите, чтобы пользоваться функциями приложения")
+        if (BuildConfig.DEMO) {
+            Text(
+                "Демо-режим без сервера\n${DemoRemoteDataSource.DEMO_EMAIL} / ${DemoRemoteDataSource.DEMO_PASSWORD}",
+                style = MatuleTheme.typography.captionRegular,
+                color = MatuleTheme.colors.accent,
+                modifier = Modifier.padding(bottom = MatuleDimens.l),
+            )
+        }
         Fields {
             MatuleInput(
                 state.email, vm::onEmail,

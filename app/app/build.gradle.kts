@@ -24,6 +24,13 @@ android {
         // Ключ AppMetrica (Яндекс-метрика); без ключа аналитика отключена.
         val metricaKey = providers.gradleProperty("matule.appmetricaKey").orElse("").get()
         buildConfigField("String", "APPMETRICA_KEY", "\"$metricaKey\"")
+
+        // Демо-режим (-Pmatule.demo=true): вместо сервера — локальные данные на устройстве.
+        // Ставится рядом с обычной версией (свой applicationId и название).
+        val demo = providers.gradleProperty("matule.demo").orElse("false").get().toBoolean()
+        buildConfigField("Boolean", "DEMO", demo.toString())
+        manifestPlaceholders["appLabel"] = if (demo) "Matule Demo" else "Matule"
+        if (demo) applicationIdSuffix = ".demo"
     }
 
     buildTypes {
