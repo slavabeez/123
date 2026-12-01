@@ -35,7 +35,7 @@ cd network && ./gradlew :network:test            # тесты сетевого �
 - `matule.baseUrl` — адрес Pocketbase, по умолчанию `http://10.0.2.2:8090` (хост из эмулятора);
 - `matule.appmetricaKey` — ключ Яндекс AppMetrica; без ключа события пишутся только в logcat.
 - `matule.minSdk` — минимальная версия Android; по ТЗ `33` (Android 13), для проверки на старых телефонах можно `28` (Android 9).
-- `matule.demo=true` — демо-версия без сервера (`Matule Demo`, ставится рядом с обычной): данные хранятся на устройстве, вход `demo@matule.ru` / `Demo123!`.
+- `matule.demo=true` — демо-версия без сервера («Matule (демо)», ставится рядом с обычной): данные хранятся на устройстве, вход `demo@matule.ru` / `Demo123!`.
 
 Демо-APK для Android 9+:
 

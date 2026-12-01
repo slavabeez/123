@@ -29,7 +29,7 @@ android {
         // Ставится рядом с обычной версией (свой applicationId и название).
         val demo = providers.gradleProperty("matule.demo").orElse("false").get().toBoolean()
         buildConfigField("Boolean", "DEMO", demo.toString())
-        manifestPlaceholders["appLabel"] = if (demo) "Matule Demo" else "Matule"
+        manifestPlaceholders["appLabel"] = if (demo) "Matule (демо)" else "Matule"
         if (demo) applicationIdSuffix = ".demo"
     }
 
